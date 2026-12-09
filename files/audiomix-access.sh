@@ -55,5 +55,9 @@ done
 printf '%s:%s\n' "$user" "$password" | chpasswd
 echo "audiomix-access: password of $user set"
 
-systemctl enable --now ssh >/dev/null 2>&1 || systemctl enable --now sshd >/dev/null 2>&1 || true
+# --no-block: diese Unit läuft "Before=ssh.service" - ein blockierendes
+# "enable --now" wartet auf ssh und ssh auf diese Unit (Verklemmung,
+# SSH kam bei diesem Boot nie hoch)
+systemctl enable ssh >/dev/null 2>&1 || systemctl enable sshd >/dev/null 2>&1 || true
+systemctl start --no-block ssh >/dev/null 2>&1 || systemctl start --no-block sshd >/dev/null 2>&1 || true
 echo "audiomix-access: SSH on - ssh $user@audiomix.local"
