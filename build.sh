@@ -219,9 +219,9 @@ rm -f "$IMG"
 (cd "$OUT" && sha256sum "$NAME.img.xz" >"$NAME.img.xz.sha256")
 
 cat >"$OUT/$NAME.info.txt" <<EOF
-SHACK AUDIO MIXER Image $VERSION (arm64, Raspberry Pi 4 / 5, auch 3 / Zero 2 W)
-Basis:         $BASE_NAME
-Audio-Mixer:   $APP_COMMIT
+SHACK AUDIO MIXER Image $VERSION (arm64, Raspberry Pi 4 / 5, also 3 / Zero 2 W)
+Base:          $BASE_NAME
+Audio mixer:   $APP_COMMIT
 Built:         $(date -u +%Y-%m-%dT%H:%M:%SZ)
 SHA-256:       $(cut -d' ' -f1 "$OUT/$NAME.img.xz.sha256")
 EOF

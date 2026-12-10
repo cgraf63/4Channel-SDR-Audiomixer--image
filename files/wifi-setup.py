@@ -49,12 +49,12 @@ RETRY_IDLE = 300            # hotspot unused this long -> try the saved Wi-Fi ag
 RETRY_WAIT = 60
 
 COUNTRIES = [
-    ("CH", "Schweiz"), ("DE", "Deutschland"), ("AT", "Österreich"), ("LI", "Liechtenstein"),
-    ("FR", "Frankreich"), ("IT", "Italien"), ("NL", "Niederlande"), ("BE", "Belgien"),
-    ("LU", "Luxemburg"), ("GB", "Grossbritannien"), ("IE", "Irland"), ("ES", "Spanien"),
-    ("PT", "Portugal"), ("DK", "Dänemark"), ("SE", "Schweden"), ("NO", "Norwegen"),
-    ("FI", "Finnland"), ("PL", "Polen"), ("CZ", "Tschechien"), ("US", "USA"),
-    ("CA", "Kanada"), ("AU", "Australien"), ("NZ", "Neuseeland"), ("JP", "Japan"),
+    ("CH", "Switzerland"), ("DE", "Germany"), ("AT", "Austria"), ("LI", "Liechtenstein"),
+    ("FR", "France"), ("IT", "Italy"), ("NL", "Netherlands"), ("BE", "Belgium"),
+    ("LU", "Luxembourg"), ("GB", "United Kingdom"), ("IE", "Ireland"), ("ES", "Spain"),
+    ("PT", "Portugal"), ("DK", "Denmark"), ("SE", "Sweden"), ("NO", "Norway"),
+    ("FI", "Finland"), ("PL", "Poland"), ("CZ", "Czechia"), ("US", "USA"),
+    ("CA", "Canada"), ("AU", "Australia"), ("NZ", "New Zealand"), ("JP", "Japan"),
 ]
 
 
@@ -83,7 +83,7 @@ def log_status(prefix=""):
     code, out, _ = nmcli("-t", "-f", "DEVICE,TYPE,STATE,CONNECTION", "device")
     ip = run(["hostname", "-I"])[1] or "-"
     sig = run(["iw", "dev", IFACE, "link"])[1].replace("\n", " | ")[:200]
-    log(f"{prefix}IP: {ip} | Geräte: {out.replace(chr(10), ' ; ')} | {sig}")
+    log(f"{prefix}IP: {ip} | devices: {out.replace(chr(10), ' ; ')} | {sig}")
 
 
 def run(args, timeout=60):
@@ -243,7 +243,7 @@ def join(ssid, password, hidden):
         # oft an WPA3 (SAE) - zweiter Versuch fest mit WPA2-PSK
         for profile in created:
             nmcli("connection", "delete", profile)
-        log("zweiter Versuch mit WPA2-PSK")
+        log("second attempt with WPA2-PSK")
         con = f"wifi-{ssid}"[:60]
         nmcli("connection", "delete", con)
         add = ["connection", "add", "type", "wifi", "con-name", con, "ifname", IFACE, "ssid", ssid,
@@ -266,9 +266,9 @@ def join(ssid, password, hidden):
     for profile in created:
         nmcli("connection", "delete", profile)
 
-    message = (err or out or "keine Verbindung").replace("Error: ", "")
+    message = (err or out or "no connection").replace("Error: ", "")
     if "Secrets were required" in message or "802-1X" in message or "password" in message.lower():
-        message = "falsches Passwort?"
+        message = "wrong password?"
     return False, message
 
 
@@ -293,7 +293,7 @@ font-size:17px;font-weight:600;border:0;border-radius:8px;background:#a6ff2e;col
 
 
 def page(title, body):
-    return (f"<!doctype html><html lang=de><head><meta charset=utf-8>"
+    return (f"<!doctype html><html lang=en><head><meta charset=utf-8>"
             f"<meta name=viewport content='width=device-width,initial-scale=1'>"
             f"<title>{html.escape(title)}</title><style>{PAGE_STYLE}</style></head>"
             f"<body><main>{body}</main></body></html>").encode()
@@ -309,42 +309,42 @@ def form_page(networks, error, country):
             f"{' checked' if index == 0 else ''}><span>{esc(net['ssid'])}{lock}</span>"
             f"<small>{net['signal']}%</small></label>")
     items.append("<label class=net><input type=radio name=ssid value=\"\""
-                 f"{'' if networks else ' checked'}><span>Anderes / verstecktes Netz:</span></label>"
-                 "<input type=text name=other placeholder='Netzwerkname (SSID)' autocapitalize=off>")
+                 f"{'' if networks else ' checked'}><span>Other / hidden network:</span></label>"
+                 "<input type=text name=other placeholder='Network name (SSID)' autocapitalize=off>")
     options = "".join(
         f"<option value={code}{' selected' if code == country else ''}>{esc(name)} ({code})</option>"
         for code, name in COUNTRIES)
     if country and country not in dict(COUNTRIES):
         options += f"<option value={esc(country)} selected>{esc(country)}</option>"
     body = (
-        "<h1>AUDIO MIX</h1><p class=sub>Mit deinem WLAN verbinden</p>"
-        + (f"<div class=err>Letzter Versuch fehlgeschlagen: {esc(error)}</div>" if error else "")
+        "<h1>AUDIO MIX</h1><p class=sub>Connect to your WiFi</p>"
+        + (f"<div class=err>Last attempt failed: {esc(error)}</div>" if error else "")
         + "<form method=post action=/connect>"
         + "".join(items)
-        + "<label class=f for=pw>Passwort</label>"
+        + "<label class=f for=pw>Password</label>"
           "<input type=password id=pw name=password autocomplete=off>"
-          "<label class=f for=cc>Land (WLAN-Kanäle)</label>"
+          "<label class=f for=cc>Country (WiFi channels)</label>"
           f"<select id=cc name=country>{options}</select>"
-          "<button type=submit>Verbinden</button></form>"
-          f"<a class=direct href='http://{AP_IP}:{APP_PORT}/'>Ohne WLAN weiter: Audio-Mixer direkt öffnen</a>"
-          "<p class=note>Mit Netzwerkkabel ist dieser Schritt nicht nötig. Die Audio-Verarbeitung "
-          "läuft auch ohne WLAN.</p>")
-    return page("AUDIO MIX WLAN", body)
+          "<button type=submit>Connect</button></form>"
+          f"<a class=direct href='http://{AP_IP}:{APP_PORT}/'>Continue without WiFi: open the audio mixer directly</a>"
+          "<p class=note>With a network cable this step is not needed. The audio processing "
+          "also runs without WiFi.</p>")
+    return page("AUDIO MIX WiFi", body)
 
 
 def connecting_page(ssid):
     esc = html.escape
     body = (
-        "<h1>Verbinde …</h1>"
-        f"<p>Der Audio-Mixer verbindet sich jetzt mit <b>{esc(ssid)}</b>. Das WLAN "
-        f"<b>{esc(HOTSPOT_SSID)}</b> verschwindet.</p>"
-        "<p>Verbinde dein Handy wieder mit deinem WLAN und öffne in etwa einer Minute:</p>"
+        "<h1>Connecting …</h1>"
+        f"<p>The audio mixer is now connecting to <b>{esc(ssid)}</b>. The WiFi "
+        f"<b>{esc(HOTSPOT_SSID)}</b> disappears.</p>"
+        "<p>Connect your phone to your WiFi again and in about a minute open:</p>"
         f"<p><a href='http://{APP_HOST}.local:{APP_PORT}/'>http://{APP_HOST}.local:{APP_PORT}/</a></p>"
-        "<p class=note>Öffnet sich die Adresse nicht (manche Android-Handys), such im Router die "
-        f"IP-Adresse von \"{APP_HOST}\" und öffne http://&lt;IP&gt;:{APP_PORT}/."
-        f"<br><br>Erscheint <b>{esc(HOTSPOT_SSID)}</b> wieder, hat die Verbindung nicht "
-        "geklappt (falsches Passwort?). Dann erneut verbinden und nochmals versuchen.</p>")
-    return page("Verbinde", body)
+        "<p class=note>If the address does not open (some Android phones), look up the IP address "
+        f"of \"{APP_HOST}\" in your router and open http://&lt;IP&gt;:{APP_PORT}/."
+        f"<br><br>If <b>{esc(HOTSPOT_SSID)}</b> shows up again, the connection did not work "
+        "(wrong password?). Connect to it again and retry.</p>")
+    return page("Connecting", body)
 
 
 class Portal:
@@ -390,11 +390,11 @@ class Portal:
                 other = value("other").strip()
                 ssid = value("ssid") or other
                 if not ssid or len(ssid.encode()) > 32:
-                    portal.error = "bitte ein Netz wählen"
+                    portal.error = "please choose a network"
                     return self.send(302, b"", {"Location": f"http://{AP_IP}/"})
                 password = value("password")
                 if password and not 8 <= len(password) <= 63:
-                    portal.error = "ein WLAN-Passwort hat 8 bis 63 Zeichen"
+                    portal.error = "a WiFi password has 8 to 63 characters"
                     return self.send(302, b"", {"Location": f"http://{AP_IP}/"})
                 country = value("country").strip().upper()[:2] or portal.country
                 self.send(200, connecting_page(ssid), {"Content-Type": "text/html; charset=utf-8"})
@@ -437,9 +437,9 @@ def watch():
             continue
         if gone_since is None:
             gone_since = time.time()
-            log_status("Netz weg - ")
+            log_status("network gone - ")
         elif time.time() - gone_since > LOST_AFTER:
-            log("Netz seit 3 Minuten weg - Hotspot wieder an")
+            log("network gone for 3 minutes - hotspot on again")
             return
 
 
@@ -458,7 +458,7 @@ def main():
         log("Network is up - no hotspot needed")
         watch()
     else:
-        log_status("kein Netz - ")
+        log_status("no network - ")
 
     while True:
         hotspot_loop()

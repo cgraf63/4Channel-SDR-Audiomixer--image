@@ -1,49 +1,49 @@
 # SHACK AUDIO MIXER – Image
 
-Baut das fertige SD-Karten-Image für den [SHACK AUDIO MIXER](https://github.com/cgraf63/4Channel-SDR-Audiomixer) (Raspberry Pi 4 empfohlen, auch Pi 5, 3 und Zero 2 W, 64 Bit). Der Code des Mixers liegt im App-Repo und wird beim Bau von dort geklont.
+Builds the ready-made SD card image for the [SHACK AUDIO MIXER](https://github.com/cgraf63/4Channel-SDR-Audiomixer) (Raspberry Pi 4 recommended, also Pi 5, 3 and Zero 2 W, 64 bit). The mixer code lives in the app repo and is cloned from there during the build.
 
-## Image bauen
+## Building the image
 
-GitHub: **Actions → Image bauen → Run workflow**.
-- **Version**: optional, z. B. `0.1.0`. Leer lassen ergibt das Datum.
-- **Branch**: der Branch von 4Channel-SDR-Audiomixer, normalerweise `main`.
+GitHub: **Actions → Build image → Run workflow**.
+- **Version**: optional, e.g. `0.1.0`. Left empty, the date is used.
+- **Branch**: the branch of 4Channel-SDR-Audiomixer, normally `main`.
 
-Nach etwa 20–40 Minuten (arm64-Runner, ohne Emulation) liegt das Image im Release **v&lt;version&gt;** dieses Repos, zusammen mit einer `.sha256`- und einer `.info.txt`-Datei. Ein Tag `v0.1.0` löst den Bau ebenfalls aus.
+After about 20–40 minutes (arm64 runner, no emulation) the image is in the release **v&lt;version&gt;** of this repo, together with a `.sha256` and an `.info.txt` file. Pushing a tag `v0.1.0` starts the build as well.
 
-Lokal unter Linux (root; auf x86 zusätzlich `qemu-user-static`):
+Locally on Linux (as root; on x86 additionally `qemu-user-static`):
 
 ```bash
 sudo ./build.sh --version 0.1.0
-sudo ./build.sh --app /pfad/zu/4Channel-SDR-Audiomixer   # lokale Arbeitskopie statt GitHub
+sudo ./build.sh --app /path/to/4Channel-SDR-Audiomixer   # local working copy instead of GitHub
 ```
 
-## Was im Image steckt
+## What is in the image
 
-| Datei | Zweck |
+| File | Purpose |
 |---|---|
-| `build.sh` | Basis-Image (Raspberry Pi OS Lite) laden, vergrössern, im chroot anpassen, verkleinern, mit xz packen |
-| `files/customize.sh` | läuft im Image: ruft `deploy/install.sh --image` des Mixers auf, Probelauf, WLAN-Einrichtung, Service-Zugang, Hostname |
-| `files/wifi-setup.py` | Hotspot **AUDIOMIX-Setup** und Captive Portal für die WLAN-Wahl, Wächter bei WLAN-Verlust, WPA2-Fallback, Protokoll `audiomix-log.txt` auf der Boot-Partition |
-| `files/wifi-powersave-off.conf` | WLAN-Stromsparen aus, sonst ist der Pi im WLAN nur sporadisch erreichbar |
-| `files/audiomix-access.sh` | Service-Zugang über `audiomix-access.txt` auf der Boot-Partition |
+| `build.sh` | downloads the base image (Raspberry Pi OS Lite), enlarges it, customises it in a chroot, shrinks it, packs it with xz |
+| `files/customize.sh` | runs inside the image: calls `deploy/install.sh --image` of the mixer, test run, WiFi setup, service access, host name |
+| `files/wifi-setup.py` | hotspot **AUDIOMIX-Setup** with a captive portal to choose the WiFi, watchdog when the WiFi is lost, WPA2 fallback, log `audiomix-log.txt` on the boot partition |
+| `files/wifi-powersave-off.conf` | WiFi power saving off, otherwise the Pi responds only sporadically over WiFi |
+| `files/audiomix-access.sh` | service access through `audiomix-access.txt` on the boot partition |
 
-`/opt/audiomix` ist im Image eine Git-Kopie von 4Channel-SDR-Audiomixer. Updates kommen deshalb später direkt über **SYSTEM → Software-Update** in der Oberfläche. Ein neues Image braucht es nur für Änderungen am System selbst (WLAN-Einrichtung, Basis-OS).
+In the image, `/opt/audiomix` is a git checkout of 4Channel-SDR-Audiomixer. Updates therefore come later directly through **SYSTEM → Software update** in the web interface. A new image is only needed for changes to the system itself (WiFi setup, base OS).
 
-## Erster Start
+## First start
 
-1. Das Image mit dem **Raspberry Pi Imager** schreiben (*Eigenes Image verwenden*), ohne Anpassungen.
-2. UMC404HD per USB anschliessen, Pi einschalten. Mit Netzwerkkabel geht es direkt weiter. Ohne Kabel erscheint nach etwa 1,5 Minuten das WLAN **AUDIOMIX-Setup**. Mit dem Handy verbinden und dein WLAN wählen.
-3. Im Browser **http://audiomix.local:8080/** öffnen.
+1. Write the image with the **Raspberry Pi Imager** (*Use custom*), without customisation.
+2. Connect the UMC404HD by USB and power up the Pi. With a network cable it continues directly. Without a cable the WiFi **AUDIOMIX-Setup** appears after about 1.5 minutes. Connect with your phone and choose your WiFi.
+3. Open **http://audiomix.local:8080/** in the browser.
 
-Ist ein WLAN gespeichert, aber nicht erreichbar, öffnet der Hotspot nach 3 Minuten wieder. Der Mixer läuft dann unter `http://10.42.0.1:8080/` weiter.
+If a WiFi is saved but not in range, the hotspot opens again after 3 minutes. The mixer then keeps running at `http://10.42.0.1:8080/`.
 
-Service-Zugang (SSH): auf der Boot-Partition eine Datei `audiomix-access.txt` anlegen:
+Service access (SSH): create a file `audiomix-access.txt` on the boot partition:
 
 ```
 user=admin
-password=MeinGeheimnis123
+password=MySecret123
 ```
 
-Beim nächsten Start legt der Pi den Benutzer an (mit sudo), schaltet SSH ein und löscht die Datei. Danach: `ssh admin@audiomix.local`.
+On the next start the Pi creates the user (with sudo), switches SSH on and deletes the file. Then: `ssh admin@audiomix.local`.
 
-Das Image-System ist vom MIC-VOICE-PROCESSOR-Image übernommen, dieses vom SHACK-SERVER-Image.
+The image system is taken from the MIC-VOICE-PROCESSOR image, which comes from the SHACK-SERVER image. Code comments and the build output are in German.
