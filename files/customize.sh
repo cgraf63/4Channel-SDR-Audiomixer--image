@@ -83,6 +83,11 @@ step "Service-Zugang (audiomix-access.txt auf bootfs)"
 install -m 755 "$FILES/audiomix-access.sh" "$LIB/audiomix-access.sh"
 install -m 644 "$FILES/audiomix-access.service" /etc/systemd/system/audiomix-access.service
 ln -sf /etc/systemd/system/audiomix-access.service /etc/systemd/system/multi-user.target.wants/audiomix-access.service
+# SSH grundsätzlich an (Hardware-Integration, Service). Anmelden kann man erst,
+# wenn ein Benutzer eingerichtet ist: Weboberfläche SYSTEM -> SERVICE ACCESS,
+# audiomix-access.txt oder Raspberry Pi Imager. Host-Schlüssel erzeugt
+# Raspberry Pi OS beim ersten Start.
+systemctl enable ssh 2>/dev/null || systemctl enable sshd 2>/dev/null || echo "SSH-Dienst nicht gefunden"
 
 
 step "Hostname $HOSTNAME_NEW"

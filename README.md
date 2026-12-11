@@ -37,13 +37,15 @@ In the image, `/opt/audiomix` is a git checkout of 4Channel-SDR-Audiomixer. Upda
 
 If a WiFi is saved but not in range, the hotspot opens again after 3 minutes. The mixer then keeps running at `http://10.42.0.1:8080/`.
 
-Service access (SSH): create a file `audiomix-access.txt` on the boot partition:
+Service access (SSH): SSH is always on, but nobody can log in until a user exists. Set one up in the mixer's web interface under **SYSTEM → SERVICE ACCESS (SSH)** (user name and password, possible once), then `ssh admin@audiomix.local`.
+
+Alternatively, create a file `audiomix-access.txt` on the boot partition:
 
 ```
 user=admin
 password=MySecret123
 ```
 
-On the next start the Pi creates the user (with sudo), switches SSH on and deletes the file. Then: `ssh admin@audiomix.local`.
+On the next start the Pi creates the user (with sudo) and deletes the file.
 
 The image system is taken from the MIC-VOICE-PROCESSOR image, which comes from the SHACK-SERVER image. Code comments and the build output are in German.
